@@ -1,5 +1,6 @@
 from pathlib import Path
 import csv
+from day09_exception_practice import classify_angle
 
 def main():
     # path = Path("data/robot/joint.csv")
@@ -131,35 +132,71 @@ def main():
     #         print(row)
 
 
-    sum = 0
-    len = 0
+    # sum = 0
+    # len = 0
 
-    with open("data/joint_data.csv", "r", newline = "", encoding = "utf-8") as f:
+    # with open("data/joint_data.csv", "r", newline = "", encoding = "utf-8") as f:
+    #     reader = csv.DictReader(f)
+        
+    #     for row in reader:
+    #         angle = float(row["angle"])
+    #         sum = sum + angle
+    #         len = len + 1
+
+    #     angle_ave = sum / len
+
+    #     print(len)
+    #     print(sum)
+    #     print(angle_ave)
+
+    # with open("data/joint_summary.csv", "w", newline = "", encoding = "utf-8") as f:
+    #     writer = csv.DictWriter(f, fieldnames = ["joint_count", "total_angle", "average_angle"])
+
+    #     writer.writeheader()
+
+    #     writer.writerow({"joint_count":len, "total_angle":sum, "average_angle":angle_ave})
+
+    # with open("data/joint_summary.csv", "r", newline = "", encoding = "utf-8") as f:
+    #     reader = csv.DictReader(f)
+
+    #     for row in reader:
+    #         print(row)
+
+
+    with open("data/joint_test_data.csv", "r", newline = "", encoding = "utf-8") as f:
         reader = csv.DictReader(f)
+
+        valid_count = 0
+        range_error_count = 0
+        format_error_count = 0
+        missing_count = 0
+
+        valid_angles = []
         
         for row in reader:
-            angle = float(row["angle"])
-            sum = sum + angle
-            len = len + 1
+            # print(row[joint])
+            cls_result, angle = classify_angle(row["angle"])
+            if cls_result == "有效数据":
+                valid_count += 1
+                valid_angles.append(angle)
+            elif cls_result == "角度越界":
+                range_error_count += 1
+            elif cls_result == "格式错误":
+                format_error_count += 1
+            elif cls_result == "数据缺失":
+                missing_count += 1
+            print(row["joint"], cls_result, angle)
+    
+    print("有效数据数量：", valid_count)
+    print("角度越界数量：", range_error_count)
+    print("格式错误数量：", format_error_count)
+    print("数据缺失数量：", missing_count)
 
-        angle_ave = sum / len
-
-        print(len)
-        print(sum)
-        print(angle_ave)
-
-    with open("data/joint_summary.csv", "w", newline = "", encoding = "utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames = ["joint_count", "total_angle", "average_angle"])
-
-        writer.writeheader()
-
-        writer.writerow({"joint_count":len, "total_angle":sum, "average_angle":angle_ave})
-
-    with open("data/joint_summary.csv", "r", newline = "", encoding = "utf-8") as f:
-        reader = csv.DictReader(f)
-
-        for row in reader:
-            print(row)
+    if valid_count > 0:
+        mean_angle = sum(valid_angles) / valid_count
+        print("有效数据平均值：", mean_angle)
+    else:
+        print("没有有效数据，无法计算平均值")
 
 if __name__ == "__main__":
     main()
