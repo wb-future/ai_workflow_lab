@@ -1,5 +1,5 @@
 # Day 11 patch practice
-joint_angle = 45
+joint_angle = 60
 print("joint angle:", joint_angle)
 
 # Keep section 1 unchanged
